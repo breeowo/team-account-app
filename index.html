@@ -207,14 +207,14 @@ async function api(p){const r=await fetch(scriptUrl+'?'+new URLSearchParams(p),{
 async function apiPost(b){const p={action:b.action,section:b.section};if(b.uid)p.uid=b.uid;if(b.pw)p.pw=b.pw;if(b.data)p.data=JSON.stringify(b.data);return api(p);}
 
 // ── AES-256 암호화 (Web Crypto API) ──────────────────────
-async function deriveEncKey(pw, saltB64){
+const FIXED_SALT=new Uint8Array([84,65,67,95,83,65,76,84,95,86,52,95,70,73,88,69]);
+async function deriveEncKey(pw){
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),{name:'PBKDF2'},false,['deriveKey']);
-  const salt=saltB64?b64arr(saltB64):crypto.getRandomValues(new Uint8Array(16));
   const key=await crypto.subtle.deriveKey(
-    {name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},
+    {name:'PBKDF2',salt:FIXED_SALT,iterations:100000,hash:'SHA-256'},
     km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']
   );
-  return{key,saltB64:arrb64(salt)};
+  return{key};
 }
 async function aesEncrypt(text, key){
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -290,12 +290,8 @@ async function doSetup(){
   const r=await apiPost({action:'setPw',pw:p1});
   if(!r.ok){hideLoad();document.getElementById('setupErr').textContent='설정 실패';document.getElementById('setupBtn').disabled=false;return;}
   // 암호화 키 생성
-  const{key}=await deriveEncKey(p1,null);
-  // salt도 서버에 저장 (복호화 시 필요)
-  const{saltB64}=await deriveEncKey(p1,null);
+  const{key}=await deriveEncKey(p1);
   encKey=key;
-  // salt 저장
-  await apiPost({action:'setPw',pw:'__salt__'+saltB64});
   hideLoad();
   document.getElementById('setupScreen').style.display='none';
   await initMain();
@@ -334,7 +330,7 @@ async function confirmPw(){
   if(r.ok&&r.match){
     // 암호화 키 파생
     if(!encKey||pendingFn?.isLogin){
-      const{key}=await deriveEncKey(v,null);
+      const{key}=await deriveEncKey(v);
       encKey=key;
     }
     closeModal('pwModal');
