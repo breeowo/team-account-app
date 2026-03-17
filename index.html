@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>팀 계정 관리</title>
+<title>팀 정보 관리</title>
 <style>
-  :root{--bg:#fff;--bg2:#f7f8fa;--bg3:#eef0f4;--text:#1a1a2e;--text2:#4a5568;--text3:#a0aec0;--blue:#2563eb;--blue-bg:#eff6ff;--blue-bd:#bfdbfe;--green:#16a34a;--green-bg:#f0fdf4;--green-bd:#bbf7d0;--red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;--warn:#d97706;--warn-bg:#fffbeb;--warn-bd:#fde68a;--bd:#e2e8f0;--bd2:#cbd5e1;--r:8px;--rl:12px;--sh:0 1px 4px rgba(0,0,0,.08);--shl:0 4px 20px rgba(0,0,0,.13);}
+  :root{--bg:#fff;--bg2:#f7f8fa;--bg3:#eef0f4;--text:#1a1a2e;--text2:#4a5568;--text3:#a0aec0;--blue:#2563eb;--blue-bg:#eff6ff;--blue-bd:#bfdbfe;--purple:#7c3aed;--purple-bg:#f5f3ff;--purple-bd:#ddd6fe;--green:#059669;--green-bg:#ecfdf5;--green-bd:#a7f3d0;--red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;--warn:#d97706;--warn-bg:#fffbeb;--warn-bd:#fde68a;--bd:#e2e8f0;--bd2:#cbd5e1;--r:8px;--rl:12px;--sh:0 1px 4px rgba(0,0,0,.08);--shl:0 4px 20px rgba(0,0,0,.13);}
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;background:var(--bg2);color:var(--text);font-size:14px;min-height:100vh;}
   .aw{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
@@ -14,6 +14,7 @@
   .at{font-size:17px;font-weight:700;margin-bottom:6px;text-align:center;}
   .as{font-size:12px;color:var(--text2);line-height:1.8;text-align:center;margin-bottom:1.4rem;}
   .wbox{background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--warn);margin-bottom:1.2rem;line-height:1.7;}
+  .encbox{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--green);margin-bottom:1.2rem;line-height:1.7;}
   .fl{font-size:12px;color:var(--text2);margin-bottom:4px;display:block;}
   .fi{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:inherit;transition:border-color .15s;}
   .fi:focus{outline:none;border-color:var(--blue);}
@@ -22,7 +23,6 @@
   .bp{width:100%;padding:10px;border:none;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;margin-top:10px;font-family:inherit;}
   .bp:hover{opacity:.88;}
   .bp:disabled{opacity:.45;cursor:not-allowed;}
-  .bc2{width:100%;padding:9px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;cursor:pointer;background:transparent;color:var(--text2);margin-top:8px;font-family:inherit;}
   .step{display:flex;gap:10px;margin-bottom:12px;padding:11px 12px;background:var(--bg2);border-radius:var(--r);font-size:12px;line-height:1.7;align-items:flex-start;}
   .sn{width:22px;height:22px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
   #mainScreen{display:flex;flex-direction:column;min-height:100vh;}
@@ -36,18 +36,26 @@
   .sw input{padding:7px 10px 7px 30px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;width:180px;background:var(--bg2);color:var(--text);font-family:inherit;transition:all .15s;}
   .sw input:focus{outline:none;border-color:var(--blue);background:var(--bg);width:220px;}
   .sico{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;opacity:.35;pointer-events:none;}
-  .cs{padding:7px 10px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;background:var(--bg2);color:var(--text);cursor:pointer;font-family:inherit;}
   .tb2{padding:7px 13px;border:1px solid var(--bd);border-radius:var(--r);font-size:12px;cursor:pointer;background:var(--bg);color:var(--text2);font-family:inherit;transition:all .1s;}
   .tb2:hover{background:var(--bg2);border-color:var(--bd2);}
   .tba{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;}
   .tba:hover{opacity:.88;background:var(--blue);}
+  .tabs{display:flex;border-bottom:2px solid var(--bd);padding:0 1.5rem;background:var(--bg);}
+  .tab{padding:10px 18px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);transition:all .15s;display:flex;align-items:center;gap:6px;}
+  .tab.active-acc{color:var(--blue);border-bottom-color:var(--blue);}
+  .tab.active-card{color:var(--purple);border-bottom-color:var(--purple);}
+  .tab.active-bank{color:var(--green);border-bottom-color:var(--green);}
+  .tab-dot{width:8px;height:8px;border-radius:50%;}
   .ct{flex:1;padding:1.2rem 1.5rem;}
   .sbar{display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap;align-items:center;}
   .sp{font-size:11px;color:var(--text2);background:var(--bg);border-radius:20px;padding:3px 11px;border:1px solid var(--bd);}
-  .gp{font-size:11px;color:var(--green);background:var(--green-bg);border-radius:20px;padding:3px 11px;border:1px solid var(--green-bd);}
+  .ep{font-size:11px;color:var(--green);background:var(--green-bg);border-radius:20px;padding:3px 11px;border:1px solid var(--green-bd);}
   .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
   .card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:1.1rem;transition:border-color .15s,box-shadow .15s;}
   .card:hover{border-color:var(--bd2);box-shadow:var(--sh);}
+  .card.c-acc{border-left:3px solid var(--blue);}
+  .card.c-card{border-left:3px solid var(--purple);}
+  .card.c-bank{border-left:3px solid var(--green);}
   .ctop{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
   .av{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
   .cal{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;}
@@ -56,9 +64,11 @@
   .curl a{font-size:11px;color:var(--blue);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;}
   .curl a:hover{text-decoration:underline;}
   .fd{display:flex;align-items:center;margin-bottom:5px;gap:4px;}
-  .flb{font-size:10px;color:var(--text3);width:52px;flex-shrink:0;}
+  .flb{font-size:10px;color:var(--text3);width:60px;flex-shrink:0;}
   .fv{font-size:12px;flex:1;font-family:'Consolas',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
   .fv.mk{font-family:inherit;letter-spacing:2px;font-size:10px;color:var(--text3);}
+  .fv.plain{font-family:inherit;}
+  .enc-tag{font-size:9px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);border-radius:3px;padding:1px 5px;flex-shrink:0;}
   .cb{padding:2px 7px;border:1px solid var(--bd);border-radius:4px;font-size:10px;cursor:pointer;background:var(--bg2);color:var(--text2);flex-shrink:0;font-family:inherit;}
   .cb:hover{border-color:var(--bd2);}
   .cb.ok{border-color:var(--green-bd);color:var(--green);background:var(--green-bg);}
@@ -70,7 +80,7 @@
   .bdel:hover{background:var(--red-bg);}
   .emp2{text-align:center;padding:3.5rem;color:var(--text3);font-size:14px;}
   .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;}
-  .mo{background:var(--bg);border-radius:var(--rl);border:1px solid var(--bd);padding:1.6rem;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;box-shadow:var(--shl);}
+  .mo{background:var(--bg);border-radius:var(--rl);border:1px solid var(--bd);padding:1.6rem;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:var(--shl);}
   .mt{font-size:15px;font-weight:700;margin-bottom:1.2rem;}
   .ma{display:flex;gap:8px;margin-top:1.1rem;}
   .bs{flex:1;padding:9px;border:none;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;font-family:inherit;}
@@ -103,12 +113,13 @@
 <div id="urlScreen">
   <div class="aw"><div class="ac">
     <div class="ai"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-    <div class="at">팀 계정 관리</div>
+    <div class="at">팀 정보 관리</div>
     <div class="as">Google Apps Script URL을 입력하면<br>구글 시트와 연결돼요 (최초 1회)</div>
-    <div class="step"><div class="sn">1</div><div>구글 시트에서 <b>확장 프로그램 → Apps Script</b> 열기</div></div>
-    <div class="step"><div class="sn">2</div><div>제공된 <b>Code.gs</b> 내용을 붙여넣고 저장</div></div>
-    <div class="step"><div class="sn">3</div><div><b>배포 → 새 배포 → 웹앱</b>, 액세스: <b>나만</b> 선택 후 배포</div></div>
-    <div class="step"><div class="sn">4</div><div>배포 후 나타나는 <b>웹앱 URL</b>을 아래에 입력</div></div>
+    <div class="encbox">🔐 민감 데이터(비밀번호·카드번호·계좌번호·CVV)는<br>브라우저에서 AES-256 암호화 후 저장돼요.<br>구글 시트를 직접 열어도 암호문만 보여요.</div>
+    <div class="step"><div class="sn">1</div><div>구글 시트 → <b>확장 프로그램 → Apps Script</b></div></div>
+    <div class="step"><div class="sn">2</div><div>새 <b>Code.gs</b> 내용 붙여넣고 저장</div></div>
+    <div class="step"><div class="sn">3</div><div><b>배포 → 새 배포 → 웹앱</b>, 액세스: <b>모든 사용자</b></div></div>
+    <div class="step"><div class="sn">4</div><div>배포 후 <b>웹앱 URL</b> 복사해서 아래 입력</div></div>
     <div class="fr" style="margin-top:4px"><label class="fl">Apps Script 웹앱 URL</label><input class="fi" id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/..."></div>
     <div class="em" id="urlErr"></div>
     <button class="bp" onclick="saveUrl()">연결 및 시작</button>
@@ -119,8 +130,8 @@
   <div class="aw"><div class="ac">
     <div class="ai"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
     <div class="at">수정 비밀번호 설정</div>
-    <div class="as">계정 수정·삭제 시에만 필요해요</div>
-    <div class="wbox">⚠️ 비밀번호는 구글 시트에 저장돼요. 팀원도 같은 비밀번호로 수정할 수 있어요.</div>
+    <div class="as">이 비밀번호가 암호화 키로 사용돼요<br>수정·삭제 시에도 이 비밀번호가 필요해요</div>
+    <div class="wbox">⚠️ 비밀번호를 잃으면 암호화된 데이터(카드번호 등)를 복구할 수 없어요. 팀원과 반드시 공유해 두세요.</div>
     <div class="fr"><label class="fl">비밀번호 (4자 이상)</label><input class="fi" id="pn1" type="password" placeholder="비밀번호 입력"></div>
     <div class="fr"><label class="fl">비밀번호 확인</label><input class="fi" id="pn2" type="password" placeholder="다시 입력"></div>
     <div class="em" id="setupErr"></div>
@@ -132,18 +143,22 @@
   <div class="tb">
     <div class="tbl">
       <div class="aico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <div><div class="aname">팀 계정 관리</div><div class="asub">구글 시트 연동</div></div>
+      <div><div class="aname">팀 정보 관리</div><div class="asub">AES-256 암호화 · 구글 시트 연동</div></div>
     </div>
     <div class="tbr">
       <div class="sw">
         <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input type="text" id="searchInput" placeholder="검색..." oninput="renderCards()">
       </div>
-      <select class="cs" id="catFilter" onchange="renderCards()"></select>
-      <button class="tb2 tba" onclick="openAdd()">+ 추가</button>
-      <button class="tb2" onclick="loadAccounts()">🔄 새로고침</button>
+      <button class="tb2 tba" id="addBtn" onclick="openAdd()">+ 추가</button>
+      <button class="tb2" onclick="loadSection()">🔄 새로고침</button>
       <button class="tb2" style="font-size:11px;color:var(--text3)" onclick="resetUrl()">URL 재설정</button>
     </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active-acc" id="tab-accounts" onclick="switchTab('accounts')"><div class="tab-dot" style="background:var(--blue)"></div>계정</div>
+    <div class="tab" id="tab-cards" onclick="switchTab('cards')"><div class="tab-dot" style="background:var(--purple)"></div>카드</div>
+    <div class="tab" id="tab-bankaccs" onclick="switchTab('bankaccs')"><div class="tab-dot" style="background:var(--green)"></div>계좌</div>
   </div>
   <div class="ct">
     <div class="sbar" id="statsBar"></div>
@@ -153,14 +168,9 @@
 
 <div class="ov" id="addModal" style="display:none">
   <div class="mo">
-    <div class="mt" id="modalTitle">새 계정 추가</div>
-    <div class="fr"><label class="fl">별칭 *</label><input class="fi" id="f_alias" placeholder="예: 구글 광고 계정"></div>
-    <div class="fr"><label class="fl">카테고리</label><input class="fi" id="f_cat" placeholder="예: 광고, 개발, SNS"></div>
-    <div class="fr"><label class="fl">홈페이지 URL</label><input class="fi" id="f_url" placeholder="https://..."></div>
-    <div class="fr"><label class="fl">아이디</label><input class="fi" id="f_id" placeholder="로그인 아이디"></div>
-    <div class="fr"><label class="fl">비밀번호</label><div class="pwr"><input class="fi" id="f_pw" type="password" placeholder="비밀번호"><button class="pwt" onclick="tglPw('f_pw',this)">보기</button></div></div>
-    <div class="fr"><label class="fl">메모</label><input class="fi" id="f_memo" placeholder="추가 메모 (선택)"></div>
-    <div class="ma"><button class="bs" id="saveBtn" onclick="saveAcc()">저장</button><button class="bc" onclick="closeModal('addModal')">취소</button></div>
+    <div class="mt" id="modalTitle">추가</div>
+    <div id="formFields"></div>
+    <div class="ma"><button class="bs" id="saveBtn" onclick="saveItem()">저장</button><button class="bc" onclick="closeModal('addModal')">취소</button></div>
   </div>
 </div>
 
@@ -182,19 +192,80 @@
 </div>
 
 <script>
-const UK='tac_gs_url';
-let accounts=[],scriptUrl='',editId=null,pendingFn=null;
+const UK='tac_gs_url_v4';
+let items=[], scriptUrl='', curSection='accounts', editId=null, pendingFn=null;
+let encKey=null; // AES 암호화 키 (비밀번호에서 파생)
+
 const PAL=[{bg:'#dbeafe',tx:'#1e40af'},{bg:'#dcfce7',tx:'#166534'},{bg:'#fce7f3',tx:'#9d174d'},{bg:'#ede9fe',tx:'#5b21b6'},{bg:'#fef3c7',tx:'#92400e'},{bg:'#fee2e2',tx:'#991b1b'},{bg:'#e0f2fe',tx:'#0c4a6e'},{bg:'#d1fae5',tx:'#065f46'}];
 function col(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%PAL.length;return PAL[Math.abs(h)%PAL.length];}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
 function showLoad(m){let e=document.getElementById('ldEl');if(!e){e=document.createElement('div');e.id='ldEl';e.className='lw';e.innerHTML='<div class="lb"><div class="spin"></div><span id="ldM"></span></div>';document.body.appendChild(e);}document.getElementById('ldM').textContent=m||'처리 중...';e.style.display='flex';}
 function hideLoad(){const e=document.getElementById('ldEl');if(e)e.style.display='none';}
+
 async function api(p){const r=await fetch(scriptUrl+'?'+new URLSearchParams(p),{redirect:'follow'});return r.json();}
-async function apiPost(b){const p={action:b.action};if(b.uid)p.uid=b.uid;if(b.pw)p.pw=b.pw;if(b.data)p.data=JSON.stringify(b.data);return api(p);}
+async function apiPost(b){const p={action:b.action,section:b.section};if(b.uid)p.uid=b.uid;if(b.pw)p.pw=b.pw;if(b.data)p.data=JSON.stringify(b.data);return api(p);}
+
+// ── AES-256 암호화 (Web Crypto API) ──────────────────────
+async function deriveEncKey(pw, saltB64){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),{name:'PBKDF2'},false,['deriveKey']);
+  const salt=saltB64?b64arr(saltB64):crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},
+    km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']
+  );
+  return{key,saltB64:arrb64(salt)};
+}
+async function aesEncrypt(text, key){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));
+  return 'ENC:'+arrb64(iv)+':'+arrb64(ct);
+}
+async function aesDecrypt(enc, key){
+  if(!enc||!enc.startsWith('ENC:'))return enc;
+  const parts=enc.split(':');
+  if(parts.length!==3)return enc;
+  const iv=b64arr(parts[1]),ct=b64arr(parts[2]);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return new TextDecoder().decode(pt);
+}
+function arrb64(b){return btoa(String.fromCharCode(...new Uint8Array(b)));}
+function b64arr(s){const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u;}
+function isEncrypted(v){return v&&String(v).startsWith('ENC:');}
+
+// 암호화 대상 필드 정의
+const ENC_FIELDS={
+  accounts:['pw_enc'],
+  cards:['card_no_enc','cvv_enc'],
+  bankaccs:['acct_no_enc','pw_enc']
+};
+
+async function encryptSensitiveFields(section, data){
+  if(!encKey)return data;
+  const result={...data};
+  for(const f of (ENC_FIELDS[section]||[])){
+    if(result[f]&&!isEncrypted(result[f])){
+      result[f]=await aesEncrypt(result[f],encKey);
+    }
+  }
+  return result;
+}
+async function decryptSensitiveFields(section, data){
+  if(!encKey)return data;
+  const result={...data};
+  for(const f of (ENC_FIELDS[section]||[])){
+    if(result[f]&&isEncrypted(result[f])){
+      try{result[f]=await aesDecrypt(result[f],encKey);}catch(e){result[f]='[복호화 실패]';}
+    }
+  }
+  return result;
+}
+
+// ── URL / 설정 ──
 async function saveUrl(){
   const url=document.getElementById('scriptUrl').value.trim();
   const err=document.getElementById('urlErr');
-  if(!url||!url.startsWith('https://script.google.com')){err.textContent='올바른 Apps Script URL을 입력하세요';return;}
+  if(!url||!url.startsWith('https://script.google.com')){err.textContent='올바른 URL을 입력하세요';return;}
   showLoad('연결 확인 중...');
   try{
     scriptUrl=url;
@@ -203,10 +274,11 @@ async function saveUrl(){
     localStorage.setItem(UK,url);
     document.getElementById('urlScreen').style.display='none';
     if(!r.has)document.getElementById('setupScreen').style.display='block';
-    else await initMain();
+    else openPwModal('비밀번호 입력','비밀번호를 입력하면 암호화 키가 설정돼요',async()=>await initMain(),true);
   }catch(e){hideLoad();document.getElementById('urlErr').textContent='연결 실패. URL을 다시 확인하세요';}
 }
 function resetUrl(){if(!confirm('URL 설정을 초기화할까요?'))return;localStorage.removeItem(UK);location.reload();}
+
 async function doSetup(){
   const p1=document.getElementById('pn1').value,p2=document.getElementById('pn2').value;
   const err=document.getElementById('setupErr');
@@ -214,19 +286,40 @@ async function doSetup(){
   if(p1!==p2){err.textContent='비밀번호가 일치하지 않습니다';return;}
   document.getElementById('setupBtn').disabled=true;
   showLoad('설정 중...');
+  // 서버에 비밀번호 해시 저장
   const r=await apiPost({action:'setPw',pw:p1});
+  if(!r.ok){hideLoad();document.getElementById('setupErr').textContent='설정 실패';document.getElementById('setupBtn').disabled=false;return;}
+  // 암호화 키 생성
+  const{key}=await deriveEncKey(p1,null);
+  // salt도 서버에 저장 (복호화 시 필요)
+  const{saltB64}=await deriveEncKey(p1,null);
+  encKey=key;
+  // salt 저장
+  await apiPost({action:'setPw',pw:'__salt__'+saltB64});
   hideLoad();
-  if(r.ok){document.getElementById('setupScreen').style.display='none';await initMain();}
-  else{document.getElementById('setupErr').textContent='설정 실패';document.getElementById('setupBtn').disabled=false;}
+  document.getElementById('setupScreen').style.display='none';
+  await initMain();
 }
-async function initMain(){document.getElementById('mainScreen').style.display='flex';await loadAccounts();}
-async function loadAccounts(){
-  showLoad('데이터 불러오는 중...');
-  try{const r=await api({action:'getAll'});hideLoad();if(r.ok){accounts=r.accounts||[];renderCards();}else alert('불러오기 실패');}
-  catch(e){hideLoad();alert('연결 오류');}
+
+async function initMain(){document.getElementById('mainScreen').style.display='flex';await loadSection();}
+
+async function loadSection(){
+  showLoad('불러오는 중...');
+  try{
+    const r=await api({action:'getAll',section:curSection});
+    hideLoad();
+    if(r.ok){
+      // 복호화
+      const decrypted=await Promise.all((r.items||[]).map(a=>decryptSensitiveFields(curSection,a)));
+      items=decrypted;
+      renderCards();
+    }else alert('불러오기 실패');
+  }catch(e){hideLoad();alert('연결 오류');}
 }
-function openPwModal(t,d,fn){
-  pendingFn=fn;
+
+// ── 비밀번호 확인 (암호화 키 설정 포함) ──
+function openPwModal(t,d,fn,isLogin=false){
+  pendingFn={fn,isLogin};
   document.getElementById('pwT').textContent=t;document.getElementById('pwD').textContent=d;
   document.getElementById('pwInput').value='';document.getElementById('pwErr').textContent='';
   document.getElementById('pwModal').style.display='flex';
@@ -238,54 +331,204 @@ async function confirmPw(){
   showLoad('확인 중...');
   const r=await api({action:'checkPw',pw:v});
   hideLoad();
-  if(r.ok&&r.match){closeModal('pwModal');if(pendingFn){const f=pendingFn;pendingFn=null;f();}}
-  else{document.getElementById('pwErr').textContent='비밀번호가 올바르지 않습니다';document.getElementById('pwInput').value='';document.getElementById('pwInput').focus();}
+  if(r.ok&&r.match){
+    // 암호화 키 파생
+    if(!encKey||pendingFn?.isLogin){
+      const{key}=await deriveEncKey(v,null);
+      encKey=key;
+    }
+    closeModal('pwModal');
+    if(pendingFn){const{fn}=pendingFn;pendingFn=null;fn();}
+  }else{
+    document.getElementById('pwErr').textContent='비밀번호가 올바르지 않습니다';
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').focus();
+  }
 }
-function getCats(){return[...new Set(accounts.map(a=>a.cat).filter(Boolean))];}
-function renderStats(){
-  const cats=getCats(),bar=document.getElementById('statsBar'),sok=document.getElementById('sokEl');
-  bar.innerHTML=`<span class="sp">전체 ${accounts.length}</span>`+cats.map(c=>`<span class="sp">${esc(c)} ${accounts.filter(a=>a.cat===c).length}</span>`).join('')+`<span class="gp">🔗 구글 시트 연동</span>`;
-  if(sok)bar.appendChild(sok);
-  const sel=document.getElementById('catFilter'),cur=sel.value;
-  sel.innerHTML='<option value="">전체</option>'+cats.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('');
+
+// ── 탭 전환 ──
+function switchTab(section){
+  curSection=section;
+  ['accounts','cards','bankaccs'].forEach(s=>{
+    const t=document.getElementById('tab-'+s);
+    const cls={accounts:'acc',cards:'card',bankaccs:'bank'}[s];
+    t.className='tab'+(s===section?' active-'+cls:'');
+  });
+  const labels={accounts:'+ 계정 추가',cards:'+ 카드 추가',bankaccs:'+ 계좌 추가'};
+  document.getElementById('addBtn').textContent=labels[section];
+  loadSection();
 }
+
+// ── 렌더링 ──
 function renderCards(){
-  renderStats();
-  const q=document.getElementById('searchInput').value.toLowerCase(),cat=document.getElementById('catFilter').value;
-  const f=accounts.filter(a=>(!q||[a.alias,a.url,a.acct_id,a.cat,a.memo].some(v=>(v||'').toLowerCase().includes(q)))&&(!cat||a.cat===cat));
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const f=items.filter(a=>!q||Object.values(a).some(v=>(v||'').toLowerCase().includes(q)));
+  const bar=document.getElementById('statsBar');
+  const secLabel={accounts:'계정',cards:'카드',bankaccs:'계좌'};
+  bar.innerHTML=`<span class="sp">전체 ${items.length}</span><span class="ep">🔐 AES-256 암호화 저장</span>`;
   const g=document.getElementById('cardsGrid');
-  if(!f.length){g.innerHTML=`<div class="emp2">등록된 계정이 없어요<br><br><button class="tb2 tba" style="display:inline-block;width:auto" onclick="openAdd()">+ 첫 계정 추가하기</button></div>`;return;}
-  g.innerHTML=f.map(a=>{
-    const c=col(a.alias),cc=a.cat?col(a.cat):null;
-    return`<div class="card"><div class="ctop"><div class="av" style="background:${c.bg};color:${c.tx}">${(a.alias||'?').slice(0,2).toUpperCase()}</div><div style="flex:1;min-width:0"><div class="cal" title="${esc(a.alias)}">${esc(a.alias)}</div>${a.cat?`<span class="cbg" style="background:${cc.bg};color:${cc.tx}">${esc(a.cat)}</span>`:''}</div></div>${a.url?`<div class="curl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><a href="${esc(a.url)}" target="_blank">${esc(a.url)}</a></div>`:''}<div class="fd"><span class="flb">아이디</span><span class="fv">${esc(a.acct_id||'—')}</span>${a.acct_id?`<button class="cb" onclick="doCopy('${a.uid}','id',this)">복사</button>`:''}</div><div class="fd"><span class="flb">비밀번호</span><span class="fv mk" id="pw_${a.uid}">••••••••</span><button class="tpw" onclick="tglPwShow('${a.uid}',this)">보기</button>${a.pw?`<button class="cb" onclick="doCopy('${a.uid}','pw',this)">복사</button>`:''}</div>${a.memo?`<div class="fd"><span class="flb">메모</span><span class="fv" style="font-family:inherit;color:var(--text2)">${esc(a.memo)}</span></div>`:''}<div class="ca"><button class="be" onclick="editAcc('${a.uid}')">수정</button><button class="bh" onclick="showHist('${a.uid}')">기록</button><button class="bdel" onclick="delAcc('${a.uid}')">삭제</button></div></div>`;
-  }).join('');
+  if(!f.length){g.innerHTML=`<div class="emp2">등록된 항목이 없어요<br><br><button class="tb2 tba" style="display:inline-block;width:auto" onclick="openAdd()">+ 추가하기</button></div>`;return;}
+  g.innerHTML=f.map(a=>cardHTML(a,curSection)).join('');
 }
-function tglPwShow(uid,btn){const a=accounts.find(x=>x.uid===uid);if(!a)return;const el=document.getElementById('pw_'+uid);a._s=!a._s;el.className='fv'+(a._s?'':' mk');el.textContent=a._s?(a.pw||'—'):'••••••••';btn.textContent=a._s?'숨김':'보기';}
-function doCopy(uid,f,btn){const a=accounts.find(x=>x.uid===uid);if(!a)return;navigator.clipboard.writeText((f==='id'?a.acct_id:a.pw)||'').then(()=>{btn.textContent='완료';btn.classList.add('ok');setTimeout(()=>{btn.textContent='복사';btn.classList.remove('ok');},1600);}).catch(()=>{btn.textContent='!';setTimeout(()=>btn.textContent='복사',1000);});}
-function openAdd(){editId=null;document.getElementById('modalTitle').textContent='새 계정 추가';['alias','cat','url','id','pw','memo'].forEach(f=>{const e=document.getElementById('f_'+f);if(e)e.value='';});document.getElementById('f_pw').type='password';document.getElementById('addModal').style.display='flex';}
-function editAcc(uid){openPwModal('수정 확인','수정하려면 비밀번호를 입력하세요',()=>{const a=accounts.find(x=>x.uid===uid);if(!a)return;editId=uid;document.getElementById('modalTitle').textContent='계정 수정';document.getElementById('f_alias').value=a.alias||'';document.getElementById('f_cat').value=a.cat||'';document.getElementById('f_url').value=a.url||'';document.getElementById('f_id').value=a.acct_id||'';document.getElementById('f_pw').value=a.pw||'';document.getElementById('f_memo').value=a.memo||'';document.getElementById('f_pw').type='password';document.getElementById('addModal').style.display='flex';});}
-async function saveAcc(){
-  const alias=document.getElementById('f_alias').value.trim();if(!alias){alert('별칭을 입력하세요');return;}
-  const data={alias,cat:document.getElementById('f_cat').value.trim(),url:document.getElementById('f_url').value.trim(),acct_id:document.getElementById('f_id').value.trim(),pw:document.getElementById('f_pw').value,memo:document.getElementById('f_memo').value.trim()};
-  document.getElementById('saveBtn').disabled=true;showLoad(editId?'수정 중...':'추가 중...');
-  try{const r=editId?await apiPost({action:'edit',uid:editId,data}):await apiPost({action:'add',data});hideLoad();document.getElementById('saveBtn').disabled=false;if(r.ok){closeModal('addModal');await loadAccounts();}else alert('저장 실패: '+r.msg);}
-  catch(e){hideLoad();document.getElementById('saveBtn').disabled=false;alert('저장 오류');}
+
+function cardHTML(a,sec){
+  const c=col(a.alias||'?'),cc=a.cat?col(a.cat):null;
+  const cls={accounts:'c-acc',cards:'c-card',bankaccs:'c-bank'}[sec];
+  let fields='';
+  if(sec==='accounts'){
+    if(a.url)fields+=`<div class="curl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><a href="${esc(a.url)}" target="_blank">${esc(a.url)}</a></div>`;
+    fields+=fRow('아이디',a.acct_id,false,a.uid,'acct_id');
+    fields+=fRow('비밀번호',a.pw_enc,true,a.uid,'pw_enc');
+  }else if(sec==='cards'){
+    fields+=fRow('카드사',a.card_co,false,a.uid,'card_co');
+    fields+=fRow('카드번호',a.card_no_enc,true,a.uid,'card_no_enc');
+    fields+=fRow('유효기간',a.expiry,false,a.uid,'expiry');
+    fields+=fRow('명의자',a.holder,false,a.uid,'holder');
+    if(a.cvv_enc)fields+=fRow('CVV',a.cvv_enc,true,a.uid,'cvv_enc');
+    if(a.limit)fields+=`<div class="fd"><span class="flb">한도</span><span class="fv plain">${esc(a.limit)}</span></div>`;
+  }else if(sec==='bankaccs'){
+    fields+=fRow('은행',a.bank,false,a.uid,'bank');
+    fields+=fRow('계좌번호',a.acct_no_enc,true,a.uid,'acct_no_enc');
+    fields+=fRow('예금주',a.holder,false,a.uid,'holder');
+    if(a.purpose)fields+=`<div class="fd"><span class="flb">용도</span><span class="fv plain">${esc(a.purpose)}</span></div>`;
+    if(a.pw_enc)fields+=fRow('비밀번호',a.pw_enc,true,a.uid,'pw_enc');
+  }
+  if(a.memo)fields+=`<div class="fd"><span class="flb">메모</span><span class="fv plain" style="color:var(--text2)">${esc(a.memo)}</span></div>`;
+  return`<div class="card ${cls}"><div class="ctop"><div class="av" style="background:${c.bg};color:${c.tx}">${(a.alias||'?').slice(0,2).toUpperCase()}</div><div style="flex:1;min-width:0"><div class="cal" title="${esc(a.alias)}">${esc(a.alias)}</div>${a.cat?`<span class="cbg" style="background:${cc.bg};color:${cc.tx}">${esc(a.cat)}</span>`:''}</div></div>${fields}<div class="ca"><button class="be" onclick="editItem2('${a.uid}')">수정</button><button class="bh" onclick="showHist('${a.uid}')">기록</button><button class="bdel" onclick="delItem('${a.uid}')">삭제</button></div></div>`;
 }
-function delAcc(uid){openPwModal('삭제 확인','삭제하려면 비밀번호를 입력하세요',async()=>{showLoad('삭제 중...');try{const r=await apiPost({action:'delete',uid});hideLoad();if(r.ok)await loadAccounts();else alert('삭제 실패');}catch(e){hideLoad();alert('오류');}});}
+
+function fRow(label,val,isSensitive,uid,field){
+  if(!val)return'';
+  const id=`fv_${uid}_${field}`;
+  const copyBtn=`<button class="cb" onclick="doCopy('${uid}','${field}',this)">복사</button>`;
+  const encBadge=`<span class="enc-tag">🔐</span>`;
+  if(isSensitive){
+    return`<div class="fd"><span class="flb">${label}</span>${encBadge}<span class="fv mk" id="${id}">••••••••</span><button class="tpw" onclick="tglVal('${uid}','${field}',this)">보기</button>${copyBtn}</div>`;
+  }
+  return`<div class="fd"><span class="flb">${label}</span><span class="fv" id="${id}">${esc(val)}</span>${copyBtn}</div>`;
+}
+
+function tglVal(uid,field,btn){
+  const a=items.find(x=>x.uid===uid);if(!a)return;
+  const el=document.getElementById(`fv_${uid}_${field}`);if(!el)return;
+  const shown=btn.textContent==='숨김';
+  el.className='fv'+(shown?' mk':'');
+  el.textContent=shown?'••••••••':(a[field]||'');
+  btn.textContent=shown?'보기':'숨김';
+}
+function doCopy(uid,field,btn){
+  const a=items.find(x=>x.uid===uid);if(!a)return;
+  navigator.clipboard.writeText(a[field]||'').then(()=>{btn.textContent='완료';btn.classList.add('ok');setTimeout(()=>{btn.textContent='복사';btn.classList.remove('ok');},1600);}).catch(()=>{btn.textContent='!';setTimeout(()=>btn.textContent='복사',1000);});
+}
+
+// ── 폼 필드 ──
+const FORM_FIELDS={
+  accounts:[
+    {key:'alias',label:'별칭 *',type:'text',ph:'예: 구글 광고 계정'},
+    {key:'cat',label:'카테고리',type:'text',ph:'예: 광고, 개발'},
+    {key:'url',label:'홈페이지 URL',type:'text',ph:'https://...'},
+    {key:'acct_id',label:'아이디',type:'text',ph:'로그인 아이디'},
+    {key:'pw_enc',label:'비밀번호 🔐',type:'password',ph:'비밀번호 (암호화 저장)'},
+    {key:'memo',label:'메모',type:'text',ph:'추가 메모'},
+  ],
+  cards:[
+    {key:'alias',label:'별칭 *',type:'text',ph:'예: 법인카드 1번'},
+    {key:'cat',label:'카테고리',type:'text',ph:'예: 법인, 신용'},
+    {key:'card_co',label:'카드사/은행',type:'text',ph:'예: 신한, 국민'},
+    {key:'card_no_enc',label:'카드번호 🔐',type:'password',ph:'0000-0000-0000-0000 (암호화 저장)'},
+    {key:'expiry',label:'유효기간',type:'text',ph:'MM/YY'},
+    {key:'holder',label:'명의자',type:'text',ph:'홍길동'},
+    {key:'cvv_enc',label:'CVV 🔐',type:'password',ph:'보안코드 3자리 (암호화 저장)'},
+    {key:'limit',label:'한도',type:'text',ph:'예: 500만원'},
+    {key:'memo',label:'메모',type:'text',ph:'추가 메모'},
+  ],
+  bankaccs:[
+    {key:'alias',label:'별칭 *',type:'text',ph:'예: 운영비 계좌'},
+    {key:'cat',label:'카테고리',type:'text',ph:'예: 운영비, 급여'},
+    {key:'bank',label:'은행명',type:'text',ph:'예: 신한, 국민'},
+    {key:'acct_no_enc',label:'계좌번호 🔐',type:'password',ph:'000-000-000000 (암호화 저장)'},
+    {key:'holder',label:'예금주',type:'text',ph:'홍길동 / 법인명'},
+    {key:'purpose',label:'용도',type:'text',ph:'예: 운영비, 급여'},
+    {key:'pw_enc',label:'계좌 비밀번호 🔐',type:'password',ph:'계좌 비밀번호 (암호화 저장)'},
+    {key:'memo',label:'메모',type:'text',ph:'추가 메모'},
+  ]
+};
+
+function openAdd(){
+  editId=null;
+  const labels={accounts:'새 계정 추가',cards:'새 카드 추가',bankaccs:'새 계좌 추가'};
+  document.getElementById('modalTitle').textContent=labels[curSection];
+  buildForm(curSection,null);
+  document.getElementById('addModal').style.display='flex';
+}
+function editItem2(uid){
+  openPwModal('수정 확인','수정하려면 비밀번호를 입력하세요',()=>{
+    const a=items.find(x=>x.uid===uid);if(!a)return;
+    editId=uid;
+    const labels={accounts:'계정 수정',cards:'카드 수정',bankaccs:'계좌 수정'};
+    document.getElementById('modalTitle').textContent=labels[curSection];
+    buildForm(curSection,a);
+    document.getElementById('addModal').style.display='flex';
+  });
+}
+function buildForm(section,data){
+  document.getElementById('formFields').innerHTML=FORM_FIELDS[section].map(f=>`
+    <div class="fr"><label class="fl">${f.label}</label>
+    ${f.type==='password'
+      ?`<div class="pwr"><input class="fi" id="ff_${f.key}" type="password" placeholder="${f.ph}" value="${data?esc(data[f.key]||''):''}"><button class="pwt" onclick="tglPw('ff_${f.key}',this)">보기</button></div>`
+      :`<input class="fi" id="ff_${f.key}" type="text" placeholder="${f.ph}" value="${data?esc(data[f.key]||''):''}">`
+    }</div>`).join('');
+}
+async function saveItem(){
+  const alias=document.getElementById('ff_alias')?.value.trim();
+  if(!alias){alert('별칭을 입력하세요');return;}
+  const raw={};
+  FORM_FIELDS[curSection].forEach(f=>{const e=document.getElementById('ff_'+f.key);if(e)raw[f.key]=e.value.trim();});
+  document.getElementById('saveBtn').disabled=true;
+  showLoad(editId?'암호화 후 수정 중...':'암호화 후 저장 중...');
+  try{
+    const data=await encryptSensitiveFields(curSection,raw);
+    const r=editId
+      ?await apiPost({action:'edit',section:curSection,uid:editId,data})
+      :await apiPost({action:'add',section:curSection,data});
+    hideLoad();document.getElementById('saveBtn').disabled=false;
+    if(r.ok){closeModal('addModal');await loadSection();}
+    else alert('저장 실패: '+r.msg);
+  }catch(e){hideLoad();document.getElementById('saveBtn').disabled=false;alert('저장 오류: '+e);}
+}
+function delItem(uid){
+  openPwModal('삭제 확인','삭제하려면 비밀번호를 입력하세요',async()=>{
+    showLoad('삭제 중...');
+    try{const r=await apiPost({action:'delete',section:curSection,uid});hideLoad();if(r.ok)await loadSection();else alert('삭제 실패');}
+    catch(e){hideLoad();alert('오류');}
+  });
+}
 async function showHist(uid){
   showLoad('기록 불러오는 중...');
-  const a=accounts.find(x=>x.uid===uid);
-  const r=await api({action:'getHist',uid});hideLoad();
+  const a=items.find(x=>x.uid===uid);
+  const r=await api({action:'getHist',section:curSection,uid});
+  hideLoad();
   document.getElementById('histTitle').textContent=(a?esc(a.alias):'')+' 변경 기록';
-  document.getElementById('histList').innerHTML=r.history&&r.history.length?r.history.map(h=>`<div class="hi"><div class="htm">${h.time}</div><div class="hds"><span class="hbg">${esc(h.field)}</span>${h.field==='추가'?'계정 추가됨':h.field==='삭제'?'계정 삭제됨':'변경됨'}</div>${h.field!=='추가'&&h.field!=='삭제'&&h.field!=='비밀번호'?`<div class="hdt">${esc(h.oldVal)} → ${esc(h.newVal)}</div>`:''}</div>`).join(''):'<div class="emp2" style="padding:2rem">변경 기록이 없어요</div>';
+  document.getElementById('histList').innerHTML=r.history&&r.history.length
+    ?r.history.map(h=>`<div class="hi"><div class="htm">${h.time}</div><div class="hds"><span class="hbg">${esc(h.field)}</span>${h.field==='추가'?'추가됨':h.field==='삭제'?'삭제됨':'변경됨'}</div>${h.field!=='추가'&&h.field!=='삭제'?`<div class="hdt">${esc(h.oldVal)} → ${esc(h.newVal)}</div>`:''}</div>`).join('')
+    :'<div class="emp2" style="padding:2rem">변경 기록이 없어요</div>';
   document.getElementById('histModal').style.display='flex';
 }
 function tglPw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'보기':'숨김';}
 function closeModal(id){document.getElementById(id).style.display='none';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','pwModal','histModal'].forEach(closeModal);});
+
 (async function(){
   const saved=localStorage.getItem(UK);
-  if(saved){scriptUrl=saved;showLoad('연결 중...');try{const r=await api({action:'hasPw'});hideLoad();document.getElementById('urlScreen').style.display='none';if(!r.has)document.getElementById('setupScreen').style.display='block';else await initMain();}catch(e){hideLoad();}}
+  if(saved){
+    scriptUrl=saved;showLoad('연결 중...');
+    try{
+      const r=await api({action:'hasPw'});hideLoad();
+      document.getElementById('urlScreen').style.display='none';
+      if(!r.has)document.getElementById('setupScreen').style.display='block';
+      else openPwModal('비밀번호 입력','비밀번호를 입력하면 암호화 키가 설정돼요',async()=>await initMain(),true);
+    }catch(e){hideLoad();}
+  }
 })();
 </script>
 </body>
