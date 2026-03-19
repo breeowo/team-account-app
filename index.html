@@ -152,6 +152,7 @@
       </div>
       <button class="tb2 tba" id="addBtn" onclick="openAdd()">+ 추가</button>
       <button class="tb2" onclick="loadSection()">🔄 새로고침</button>
+      <button class="tb2" onclick="openChangePw()">🔑 비밀번호 변경</button>
       <button class="tb2" style="font-size:11px;color:var(--text3)" onclick="resetUrl()">URL 재설정</button>
     </div>
   </div>
@@ -166,6 +167,7 @@
   </div>
 </div>
 
+<!-- 추가/수정 모달 -->
 <div class="ov" id="addModal" style="display:none">
   <div class="mo">
     <div class="mt" id="modalTitle">추가</div>
@@ -174,6 +176,7 @@
   </div>
 </div>
 
+<!-- 비밀번호 확인 모달 -->
 <div class="ov" id="pwModal" style="display:none">
   <div class="pmo">
     <div class="pmt" id="pwT">비밀번호 확인</div>
@@ -184,6 +187,21 @@
   </div>
 </div>
 
+<!-- [v5 신규] 비밀번호 변경 모달 -->
+<div class="ov" id="chpwModal" style="display:none">
+  <div class="pmo" style="max-width:360px">
+    <div class="pmt">비밀번호 변경</div>
+    <div class="pms">기존 비밀번호 확인 후 변경할 수 있어요</div>
+    <div class="fr"><label class="fl">기존 비밀번호</label><div class="pwr"><input class="fi" id="chOldPw" type="password" placeholder="현재 비밀번호"><button class="pwt" onclick="tglPw('chOldPw',this)">보기</button></div></div>
+    <div class="fr"><label class="fl">새 비밀번호 (4자 이상)</label><div class="pwr"><input class="fi" id="chNewPw1" type="password" placeholder="새 비밀번호"><button class="pwt" onclick="tglPw('chNewPw1',this)">보기</button></div></div>
+    <div class="fr"><label class="fl">새 비밀번호 확인</label><div class="pwr"><input class="fi" id="chNewPw2" type="password" placeholder="새 비밀번호 재입력"><button class="pwt" onclick="tglPw('chNewPw2',this)">보기</button></div></div>
+    <div class="em" id="chpwErr"></div>
+    <div class="wbox" style="margin-top:8px">⚠️ 비밀번호 변경 시 기존 암호화 데이터(카드번호 등)를 복호화할 수 없게 돼요. 변경 전 데이터를 모두 삭제하고 재등록을 권장해요.</div>
+    <div class="ma"><button class="bs" onclick="doChangePw()">변경</button><button class="bc" onclick="closeModal('chpwModal')">취소</button></div>
+  </div>
+</div>
+
+<!-- 변경 기록 모달 -->
 <div class="ov" id="histModal" style="display:none">
   <div class="hmo">
     <div class="hh"><div style="font-size:15px;font-weight:700" id="histTitle">변경 기록</div><button class="bc" onclick="closeModal('histModal')">닫기</button></div>
@@ -192,9 +210,14 @@
 </div>
 
 <script>
-const UK='tac_gs_url_v4';
+// [v5] 스토리지 키 버전 업 (v4 → v5, URL 재입력 유도)
+const UK='tac_gs_url_v5';
 let items=[], scriptUrl='', curSection='accounts', editId=null, pendingFn=null;
-let encKey=null; // AES 암호화 키 (비밀번호에서 파생)
+let encKey=null;
+
+// [v5 신규] 세션 중 비밀번호를 JS 메모리에만 보관 (localStorage/sessionStorage 저장 금지)
+// 페이지를 새로고침하면 초기화되며 재로그인 필요
+let sessionPw=null;
 
 const PAL=[{bg:'#dbeafe',tx:'#1e40af'},{bg:'#dcfce7',tx:'#166534'},{bg:'#fce7f3',tx:'#9d174d'},{bg:'#ede9fe',tx:'#5b21b6'},{bg:'#fef3c7',tx:'#92400e'},{bg:'#fee2e2',tx:'#991b1b'},{bg:'#e0f2fe',tx:'#0c4a6e'},{bg:'#d1fae5',tx:'#065f46'}];
 function col(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%PAL.length;return PAL[Math.abs(h)%PAL.length];}
@@ -203,8 +226,27 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function showLoad(m){let e=document.getElementById('ldEl');if(!e){e=document.createElement('div');e.id='ldEl';e.className='lw';e.innerHTML='<div class="lb"><div class="spin"></div><span id="ldM"></span></div>';document.body.appendChild(e);}document.getElementById('ldM').textContent=m||'처리 중...';e.style.display='flex';}
 function hideLoad(){const e=document.getElementById('ldEl');if(e)e.style.display='none';}
 
-async function api(p){const r=await fetch(scriptUrl+'?'+new URLSearchParams(p),{redirect:'follow'});return r.json();}
-async function apiPost(b){const p={action:b.action,section:b.section};if(b.uid)p.uid=b.uid;if(b.pw)p.pw=b.pw;if(b.data)p.data=JSON.stringify(b.data);return api(p);}
+// ── API 통신 ──────────────────────────────────────────────
+// [v5 패치] hasPw만 GET 허용 / 나머지 전부 POST Body 전송 (비밀번호 URL 노출 차단)
+async function api(p){
+  if(p.action==='hasPw'){
+    const r=await fetch(scriptUrl+'?action=hasPw',{redirect:'follow'});
+    return r.json();
+  }
+  return apiPost(p);
+}
+async function apiPost(b){
+  // GAS는 Content-Type: application/json 헤더 시 CORS Preflight를 차단함
+  // text/plain은 Simple Request로 처리되어 Preflight 없이 통과됨
+  // GAS doPost에서 e.postData.contents로 동일하게 수신 가능
+  const r=await fetch(scriptUrl,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify(b),
+    redirect:'follow'
+  });
+  return r.json();
+}
 
 // ── AES-256 암호화 (Web Crypto API) ──────────────────────
 const FIXED_SALT=new Uint8Array([84,65,67,95,83,65,76,84,95,86,52,95,70,73,88,69]);
@@ -216,12 +258,12 @@ async function deriveEncKey(pw){
   );
   return{key};
 }
-async function aesEncrypt(text, key){
+async function aesEncrypt(text,key){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));
   return 'ENC:'+arrb64(iv)+':'+arrb64(ct);
 }
-async function aesDecrypt(enc, key){
+async function aesDecrypt(enc,key){
   if(!enc||!enc.startsWith('ENC:'))return enc;
   const parts=enc.split(':');
   if(parts.length!==3)return enc;
@@ -233,24 +275,20 @@ function arrb64(b){return btoa(String.fromCharCode(...new Uint8Array(b)));}
 function b64arr(s){const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u;}
 function isEncrypted(v){return v&&String(v).startsWith('ENC:');}
 
-// 암호화 대상 필드 정의
 const ENC_FIELDS={
   accounts:['pw_enc'],
   cards:['card_no_enc','cvv_enc'],
   bankaccs:['acct_no_enc','pw_enc']
 };
-
-async function encryptSensitiveFields(section, data){
+async function encryptSensitiveFields(section,data){
   if(!encKey)return data;
   const result={...data};
   for(const f of (ENC_FIELDS[section]||[])){
-    if(result[f]&&!isEncrypted(result[f])){
-      result[f]=await aesEncrypt(result[f],encKey);
-    }
+    if(result[f]&&!isEncrypted(result[f])){result[f]=await aesEncrypt(result[f],encKey);}
   }
   return result;
 }
-async function decryptSensitiveFields(section, data){
+async function decryptSensitiveFields(section,data){
   if(!encKey)return data;
   const result={...data};
   for(const f of (ENC_FIELDS[section]||[])){
@@ -261,7 +299,7 @@ async function decryptSensitiveFields(section, data){
   return result;
 }
 
-// ── URL / 설정 ──
+// ── URL / 초기 연결 ──
 async function saveUrl(){
   const url=document.getElementById('scriptUrl').value.trim();
   const err=document.getElementById('urlErr');
@@ -279,6 +317,7 @@ async function saveUrl(){
 }
 function resetUrl(){if(!confirm('URL 설정을 초기화할까요?'))return;localStorage.removeItem(UK);location.reload();}
 
+// ── 초기 비밀번호 설정 (최초 1회) ──
 async function doSetup(){
   const p1=document.getElementById('pn1').value,p2=document.getElementById('pn2').value;
   const err=document.getElementById('setupErr');
@@ -286,15 +325,46 @@ async function doSetup(){
   if(p1!==p2){err.textContent='비밀번호가 일치하지 않습니다';return;}
   document.getElementById('setupBtn').disabled=true;
   showLoad('설정 중...');
-  // 서버에 비밀번호 해시 저장
-  const r=await apiPost({action:'setPw',pw:p1});
-  if(!r.ok){hideLoad();document.getElementById('setupErr').textContent='설정 실패';document.getElementById('setupBtn').disabled=false;return;}
-  // 암호화 키 생성
+  // [v5 패치] newPw 필드명으로 전송 (oldPw 없음 = 최초 설정)
+  const r=await apiPost({action:'setPw',newPw:p1});
+  if(!r.ok){hideLoad();document.getElementById('setupErr').textContent='설정 실패: '+(r.msg||'');document.getElementById('setupBtn').disabled=false;return;}
   const{key}=await deriveEncKey(p1);
   encKey=key;
+  sessionPw=p1;
   hideLoad();
   document.getElementById('setupScreen').style.display='none';
   await initMain();
+}
+
+// ── [v5 신규] 비밀번호 변경 ──
+function openChangePw(){
+  document.getElementById('chOldPw').value='';
+  document.getElementById('chNewPw1').value='';
+  document.getElementById('chNewPw2').value='';
+  document.getElementById('chpwErr').textContent='';
+  document.getElementById('chpwModal').style.display='flex';
+  setTimeout(()=>document.getElementById('chOldPw').focus(),80);
+}
+async function doChangePw(){
+  const oldPw=document.getElementById('chOldPw').value;
+  const newPw1=document.getElementById('chNewPw1').value;
+  const newPw2=document.getElementById('chNewPw2').value;
+  const err=document.getElementById('chpwErr');
+  if(!oldPw){err.textContent='기존 비밀번호를 입력하세요';return;}
+  if(newPw1.length<4){err.textContent='새 비밀번호는 4자 이상이어야 해요';return;}
+  if(newPw1!==newPw2){err.textContent='새 비밀번호가 일치하지 않습니다';return;}
+  showLoad('비밀번호 변경 중...');
+  // [v5 패치] oldPw + newPw 함께 전송 → 서버에서 oldPw 검증 후 변경
+  const r=await apiPost({action:'setPw',oldPw,newPw:newPw1});
+  hideLoad();
+  if(r.ok){
+    alert('비밀번호가 변경됐어요. 다시 로그인해 주세요.');
+    closeModal('chpwModal');
+    sessionPw=null;encKey=null;
+    location.reload();
+  }else{
+    err.textContent=r.msg||'변경 실패';
+  }
 }
 
 async function initMain(){document.getElementById('mainScreen').style.display='flex';await loadSection();}
@@ -302,18 +372,18 @@ async function initMain(){document.getElementById('mainScreen').style.display='f
 async function loadSection(){
   showLoad('불러오는 중...');
   try{
-    const r=await api({action:'getAll',section:curSection});
+    // [v5 패치] getAll POST 전송 + sessionPw 포함
+    const r=await apiPost({action:'getAll',section:curSection,pw:sessionPw});
     hideLoad();
     if(r.ok){
-      // 복호화
       const decrypted=await Promise.all((r.items||[]).map(a=>decryptSensitiveFields(curSection,a)));
       items=decrypted;
       renderCards();
-    }else alert('불러오기 실패');
+    }else alert('불러오기 실패: '+(r.msg||''));
   }catch(e){hideLoad();alert('연결 오류');}
 }
 
-// ── 비밀번호 확인 (암호화 키 설정 포함) ──
+// ── 비밀번호 확인 모달 ──
 function openPwModal(t,d,fn,isLogin=false){
   pendingFn={fn,isLogin};
   document.getElementById('pwT').textContent=t;document.getElementById('pwD').textContent=d;
@@ -325,18 +395,19 @@ async function confirmPw(){
   const v=document.getElementById('pwInput').value;
   if(!v){document.getElementById('pwErr').textContent='비밀번호를 입력하세요';return;}
   showLoad('확인 중...');
-  const r=await api({action:'checkPw',pw:v});
+  // [v5 패치] checkPw POST 전송
+  const r=await apiPost({action:'checkPw',pw:v});
   hideLoad();
   if(r.ok&&r.match){
-    // 암호화 키 파생
+    sessionPw=v; // 메모리에만 보관
     if(!encKey||pendingFn?.isLogin){
-      const{key}=await deriveEncKey(v);
-      encKey=key;
+      const{key}=await deriveEncKey(v);encKey=key;
     }
     closeModal('pwModal');
     if(pendingFn){const{fn}=pendingFn;pendingFn=null;fn();}
   }else{
-    document.getElementById('pwErr').textContent='비밀번호가 올바르지 않습니다';
+    const msg=(r.msg&&!r.match)?r.msg:'비밀번호가 올바르지 않습니다';
+    document.getElementById('pwErr').textContent=msg;
     document.getElementById('pwInput').value='';
     document.getElementById('pwInput').focus();
   }
@@ -359,9 +430,7 @@ function switchTab(section){
 function renderCards(){
   const q=document.getElementById('searchInput').value.toLowerCase();
   const f=items.filter(a=>!q||Object.values(a).some(v=>(v||'').toLowerCase().includes(q)));
-  const bar=document.getElementById('statsBar');
-  const secLabel={accounts:'계정',cards:'카드',bankaccs:'계좌'};
-  bar.innerHTML=`<span class="sp">전체 ${items.length}</span><span class="ep">🔐 AES-256 암호화 저장</span>`;
+  document.getElementById('statsBar').innerHTML=`<span class="sp">전체 ${items.length}</span><span class="ep">🔐 AES-256 암호화 저장</span>`;
   const g=document.getElementById('cardsGrid');
   if(!f.length){g.innerHTML=`<div class="emp2">등록된 항목이 없어요<br><br><button class="tb2 tba" style="display:inline-block;width:auto" onclick="openAdd()">+ 추가하기</button></div>`;return;}
   g.innerHTML=f.map(a=>cardHTML(a,curSection)).join('');
@@ -417,7 +486,7 @@ function doCopy(uid,field,btn){
   navigator.clipboard.writeText(a[field]||'').then(()=>{btn.textContent='완료';btn.classList.add('ok');setTimeout(()=>{btn.textContent='복사';btn.classList.remove('ok');},1600);}).catch(()=>{btn.textContent='!';setTimeout(()=>btn.textContent='복사',1000);});
 }
 
-// ── 폼 필드 ──
+// ── 폼 필드 정의 ──
 const FORM_FIELDS={
   accounts:[
     {key:'alias',label:'별칭 *',type:'text',ph:'예: 구글 광고 계정'},
@@ -484,25 +553,28 @@ async function saveItem(){
   showLoad(editId?'암호화 후 수정 중...':'암호화 후 저장 중...');
   try{
     const data=await encryptSensitiveFields(curSection,raw);
+    // [v5 패치] pw를 body에 포함 (GET 파라미터 전송 제거)
     const r=editId
-      ?await apiPost({action:'edit',section:curSection,uid:editId,data})
-      :await apiPost({action:'add',section:curSection,data});
+      ?await apiPost({action:'edit',section:curSection,uid:editId,data,pw:sessionPw})
+      :await apiPost({action:'add',section:curSection,data,pw:sessionPw});
     hideLoad();document.getElementById('saveBtn').disabled=false;
     if(r.ok){closeModal('addModal');await loadSection();}
     else alert('저장 실패: '+r.msg);
-  }catch(e){hideLoad();document.getElementById('saveBtn').disabled=false;alert('저장 오류: '+e);}
+  }catch(e){hideLoad();document.getElementById('saveBtn').disabled=false;alert('저장 오류');}
 }
 function delItem(uid){
   openPwModal('삭제 확인','삭제하려면 비밀번호를 입력하세요',async()=>{
     showLoad('삭제 중...');
-    try{const r=await apiPost({action:'delete',section:curSection,uid});hideLoad();if(r.ok)await loadSection();else alert('삭제 실패');}
-    catch(e){hideLoad();alert('오류');}
+    try{
+      const r=await apiPost({action:'delete',section:curSection,uid,pw:sessionPw});
+      hideLoad();if(r.ok)await loadSection();else alert('삭제 실패: '+(r.msg||''));
+    }catch(e){hideLoad();alert('오류');}
   });
 }
 async function showHist(uid){
   showLoad('기록 불러오는 중...');
   const a=items.find(x=>x.uid===uid);
-  const r=await api({action:'getHist',section:curSection,uid});
+  const r=await apiPost({action:'getHist',section:curSection,uid,pw:sessionPw});
   hideLoad();
   document.getElementById('histTitle').textContent=(a?esc(a.alias):'')+' 변경 기록';
   document.getElementById('histList').innerHTML=r.history&&r.history.length
@@ -512,8 +584,9 @@ async function showHist(uid){
 }
 function tglPw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'보기':'숨김';}
 function closeModal(id){document.getElementById(id).style.display='none';}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','pwModal','histModal'].forEach(closeModal);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','pwModal','histModal','chpwModal'].forEach(closeModal);});
 
+// ── 앱 초기화 ──
 (async function(){
   const saved=localStorage.getItem(UK);
   if(saved){
