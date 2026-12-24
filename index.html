@@ -104,6 +104,9 @@
   .lb{background:var(--bg);border-radius:var(--rl);padding:1.5rem 2rem;font-size:13px;color:var(--text2);display:flex;align-items:center;gap:10px;}
   .spin{width:18px;height:18px;border:2px solid var(--bd);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;}
   @keyframes sp{to{transform:rotate(360deg);}}
+  .memo{cursor:help;}
+  .memo:hover,.memo:focus{color:var(--text)!important;outline:none;text-decoration:underline dotted;text-underline-offset:3px;}
+  #memoTip{position:fixed;z-index:90;display:none;max-width:min(360px,calc(100vw - 16px));padding:10px 12px;background:var(--text);color:#fff;border-radius:var(--r);box-shadow:var(--shl);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;}
   ::-webkit-scrollbar{width:5px;}
   ::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
 </style>
@@ -428,6 +431,7 @@ function switchTab(section){
 
 // ── 렌더링 ──
 function renderCards(){
+  hideMemoTip();
   const q=document.getElementById('searchInput').value.toLowerCase();
   const f=items.filter(a=>!q||Object.values(a).some(v=>(v||'').toLowerCase().includes(q)));
   document.getElementById('statsBar').innerHTML=`<span class="sp">전체 ${items.length}</span><span class="ep">🔐 AES-256 암호화 저장</span>`;
@@ -458,7 +462,7 @@ function cardHTML(a,sec){
     if(a.purpose)fields+=`<div class="fd"><span class="flb">용도</span><span class="fv plain">${esc(a.purpose)}</span></div>`;
     if(a.pw_enc)fields+=fRow('비밀번호',a.pw_enc,true,a.uid,'pw_enc');
   }
-  if(a.memo)fields+=`<div class="fd"><span class="flb">메모</span><span class="fv plain" style="color:var(--text2)">${esc(a.memo)}</span></div>`;
+  if(a.memo)fields+=`<div class="fd"><span class="flb">메모</span><span class="fv plain memo" tabindex="0" style="color:var(--text2)">${esc(a.memo)}</span></div>`;
   return`<div class="card ${cls}"><div class="ctop"><div class="av" style="background:${c.bg};color:${c.tx}">${(a.alias||'?').slice(0,2).toUpperCase()}</div><div style="flex:1;min-width:0"><div class="cal" title="${esc(a.alias)}">${esc(a.alias)}</div>${a.cat?`<span class="cbg" style="background:${cc.bg};color:${cc.tx}">${esc(a.cat)}</span>`:''}</div></div>${fields}<div class="ca"><button class="be" onclick="editItem2('${a.uid}')">수정</button><button class="bh" onclick="showHist('${a.uid}')">기록</button><button class="bdel" onclick="delItem('${a.uid}')">삭제</button></div></div>`;
 }
 
@@ -585,6 +589,25 @@ async function showHist(uid){
 function tglPw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'보기':'숨김';}
 function closeModal(id){document.getElementById(id).style.display='none';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','pwModal','histModal','chpwModal'].forEach(closeModal);});
+
+// ── 메모 말풍선 (마우스 오버 / 모바일은 탭) ──
+function showMemoTip(el){
+  let t=document.getElementById('memoTip');
+  if(!t){t=document.createElement('div');t.id='memoTip';document.body.appendChild(t);}
+  t.textContent=el.textContent;
+  t.style.left='0px';t.style.top='0px';t.style.display='block';
+  const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  const top=r.bottom+6+h<=innerHeight-8?r.bottom+6:r.top-h-6;
+  t.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  t.style.top=Math.max(8,top)+'px';
+}
+function hideMemoTip(){const t=document.getElementById('memoTip');if(t)t.style.display='none';}
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest?.('.memo');if(el)showMemoTip(el);}));
+// 클릭·탭한 메모는 다른 곳을 누를 때까지 열어 둠
+document.addEventListener('mouseout',e=>{const el=e.target.closest?.('.memo');if(el&&el!==document.activeElement)hideMemoTip();});
+document.addEventListener('focusout',e=>{if(e.target.closest?.('.memo'))hideMemoTip();});
+window.addEventListener('scroll',hideMemoTip,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMemoTip();});
 
 // ── 앱 초기화 ──
 (async function(){
